@@ -16,6 +16,60 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+      - name: Chuan hoa cau hinh Android
+        run: |
+          python3 - << 'EOF'
+          import os, shutil, subprocess
+
+          os.makedirs("/tmp/backup", exist_ok=True)
+          if os.path.exists("android/app/google-services.json"):
+              shutil.copy("android/app/google-services.json", "/tmp/backup/google-services.json")
+
+          shutil.rmtree("android", ignore_errors=True)
+          subprocess.run([
+              "flutter", "create", "--platforms=android",
+              "--org", "com.emad.beltaje.getx_skeleton",
+              "--project-name", "getx_skeleton", "."
+          ], check=True)
+
+          if os.path.exists("/tmp/backup/google-services.json"):
+              shutil.copy("/tmp/backup/google-services.json", "android/app/google-services.json")
+
+          # Xu ly settings.gradle(.kts)
+          for fname in ["android/settings.gradle.kts", "android/settings.gradle"]:
+              if os.path.exists(fname):
+                  txt = open(fname).read()
+                  if "google-services" not in txt:
+                      txt = txt.replace(
+                          "plugins {",
+                          'plugins {\n    id("com.google.gms.google-services") version "4.4.2" apply false'
+                      )
+                      open(fname, "w").write(txt)
+
+          # Xu ly app/build.gradle(.kts)
+          for fname in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
+              if os.path.exists(fname):
+                  txt = open(fname).read()
+                  if "google-services" not in txt:
+                      txt = txt.replace(
+                          "plugins {",
+                          'plugins {\n    id("com.google.gms.google-services")'
+                      )
+                  txt = txt.replace("minSdk = flutter.minSdkVersion", "minSdk = 23")
+                  txt = txt.replace("minSdkVersion flutter.minSdkVersion", "minSdkVersion 23")
+                  open(fname, "w").write(txt)
+
+          # Cap quyen Camera cho quet ma IMEI
+          manifest = "android/app/src/main/AndroidManifest.xml"
+          if os.path.exists(manifest):
+              txt = open(manifest).read()
+              if "android.permission.CAMERA" not in txt:
+                  txt = txt.replace(
+                      "<application",
+                      '<uses-permission android:name="android.permission.CAMERA"/>\n    <application'
+                  )
+                  open(manifest, "w").write(txt)
+          EOF
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
