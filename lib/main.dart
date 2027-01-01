@@ -37,16 +37,15 @@ class MainHomePage extends StatefulWidget {
 class _MainHomePageState extends State<MainHomePage> {
   int _selectedIndex = 0;
 
-  final List<Widget> _pages = const [
-    TonKhoPage(),
-    BanHangPage(),
-    BaoCaoPage(),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final pages = [
+      const TonKhoPage(),
+      const BanHangPage(),
+      const BaoCaoPage(),
+    ];
     return Scaffold(
-      body: _pages[_selectedIndex],
+      body: pages[_selectedIndex],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (idx) => setState(() => _selectedIndex = idx),
@@ -64,7 +63,6 @@ String formatTien(num amount) {
   return '${NumberFormat('#,###', 'vi_VN').format(amount)} đ';
 }
 
-// ==================== 1. MÀN HÌNH TỒN KHO & NHẬP HÀNG ====================
 class TonKhoPage extends StatefulWidget {
   const TonKhoPage({super.key});
 
@@ -108,7 +106,7 @@ class _TonKhoPageState extends State<TonKhoPage> {
                     onPressed: () async {
                       final code = await Navigator.push<String>(
                         context,
-                        MaterialPageRoute(builder: (_) => const BarcodeScannerScreen()),
+                        MaterialPageRoute(builder: (_) => BarcodeScannerScreen()),
                       );
                       if (code != null) imeiCtrl.text = code;
                     },
@@ -136,7 +134,6 @@ class _TonKhoPageState extends State<TonKhoPage> {
               final cost = double.tryParse(costCtrl.text.trim()) ?? 0;
               if (imei.isEmpty || name.isEmpty) return;
 
-              // Kiểm tra trùng IMEI
               final doc = await _productsRef.doc(imei).get();
               if (doc.exists) {
                 if (mounted) {
@@ -153,7 +150,7 @@ class _TonKhoPageState extends State<TonKhoPage> {
                 'costPrice': cost,
                 'sellPrice': 0,
                 'note': noteCtrl.text.trim(),
-                'status': 'in_stock', // in_stock | sold
+                'status': 'in_stock',
                 'createdAt': FieldValue.serverTimestamp(),
               });
               if (ctx.mounted) Navigator.pop(ctx);
@@ -185,7 +182,7 @@ class _TonKhoPageState extends State<TonKhoPage> {
                   onPressed: () async {
                     final code = await Navigator.push<String>(
                       context,
-                      MaterialPageRoute(builder: (_) => const BarcodeScannerScreen()),
+                      MaterialPageRoute(builder: (_) => BarcodeScannerScreen()),
                     );
                     if (code != null) setState(() => _searchQuery = code);
                   },
@@ -246,7 +243,6 @@ class _TonKhoPageState extends State<TonKhoPage> {
   }
 }
 
-// ==================== 2. MÀN HÌNH BÁN HÀNG ====================
 class BanHangPage extends StatefulWidget {
   const BanHangPage({super.key});
 
@@ -281,3 +277,11 @@ class _BanHangPageState extends State<BanHangPage> {
   Future<void> _xacNhanBan() async {
     if (_selectedProduct == null) return;
     final sellPrice = double.tryParse(_sellPriceCtrl.text.trim()) ?? 0;
+    if (sellPrice <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Vui lòng nhập giá bán hợp lệ!')),
+      );
+      return;
+    }
+
+    final imei = _selectedProduct!['imei'];
