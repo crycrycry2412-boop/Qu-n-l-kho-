@@ -1,45 +1,47 @@
 name: getx_skeleton
 version: 1.0.0+1
 publish_to: none
-description: start your project in the fastest way
+description: Quan ly kho va ban hang IMEI
 environment:
   sdk: '>=3.3.4 <4.0.0'
 
 dependencies:
   cupertino_icons: ^1.0.9
-  get: ^4.7.3 # for state management and context less stuff
+  get: ^4.7.3
 
-  logger: ^2.6.0 # log events in clear way insted of (print)
+  logger: ^2.6.0
+  flutter_screenutil: ^5.9.3
 
-  flutter_screenutil: ^5.9.3 # make app responsive
+  dio: ^5.11.1
+  http_mock_adapter: ^0.6.1
+  pretty_dio_logger: ^1.4.0
 
-  dio: ^5.11.1 # for api requests
-  http_mock_adapter: ^0.6.1 # mocking dio for testing
-  pretty_dio_logger: ^1.4.0 # for dio api logging and debugging
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  shared_preferences: ^2.5.5
 
-  hive: ^2.2.3  # local database (SQFlite replacement)
-  hive_flutter: ^1.1.0 # make it easy to use hive (no need for path provider)
-  shared_preferences: ^2.5.5 # shared preferences persistence key value store
+  firebase_core: ^4.14.0
+  cloud_firestore: any # Luu du lieu kho hang va IMEI
+  mobile_scanner: any # Quet ma vach / ma QR IMEI bang camera
+  intl: any # Dinh dang tien te VND va ngay gio
 
-  firebase_core: ^4.14.0 # to initialize firebase services
-  firebase_messaging: ^16.6.0 # fcm services
-  awesome_notifications: ^0.12.1 # notifications services (will be used for fcm)
+  firebase_messaging: ^16.6.0
+  awesome_notifications: ^0.12.1
 
-  rename_app: ^1.6.6 # rename app
-
-  flutter_svg: ^2.3.0  # display svg vectors
+  rename_app: ^1.6.6
+  flutter_svg: ^2.3.0
 
   flutter:
     sdk: flutter
 
 dev_dependencies:
-  mockito: # for testing
-  flutter_lints: # for linting and warningd
-  build_runner:  # generate dart files
-  hive_generator: # generate hive files
-  pub_semver: ^2.2.1 # helper to generate hive models
-  change_app_package_name: # change package name
-  flutter_launcher_icons: ^0.14.4 # change app icon
+  mockito:
+  flutter_lints:
+  build_runner:
+  hive_generator:
+  pub_semver: ^2.2.1
+  change_app_package_name:
+  flutter_launcher_icons: ^0.14.4
 
   integration_test:
     sdk: flutter
@@ -77,4 +79,3 @@ flutter:
           weight: 500
         - asset: assets/fonts/Cairo-SemiBold.ttf
           weight: 900
-
