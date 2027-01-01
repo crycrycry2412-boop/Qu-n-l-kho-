@@ -106,7 +106,7 @@ class _TonKhoPageState extends State<TonKhoPage> {
                     onPressed: () async {
                       final code = await Navigator.push<String>(
                         context,
-                        MaterialPageRoute(builder: (_) => BarcodeScannerScreen()),
+                        MaterialPageRoute(builder: (_) => const BarcodeScannerScreen()),
                       );
                       if (code != null) imeiCtrl.text = code;
                     },
@@ -182,7 +182,7 @@ class _TonKhoPageState extends State<TonKhoPage> {
                   onPressed: () async {
                     final code = await Navigator.push<String>(
                       context,
-                      MaterialPageRoute(builder: (_) => BarcodeScannerScreen()),
+                      MaterialPageRoute(builder: (_) => const BarcodeScannerScreen()),
                     );
                     if (code != null) setState(() => _searchQuery = code);
                   },
@@ -284,4 +284,66 @@ class _BanHangPageState extends State<BanHangPage> {
       return;
     }
 
-    final imei = _selectedProduct!['imei'];
+title: Text(item['name'] ?? ''),
+subtitle: Text('IMEI: ${item['imei']} • Khách: ${item['customer'] ?? 'Lẻ'}'),
+trailing: Column(
+mainAxisAlignment: MainAxisAlignment.center,
+crossAxisAlignment: CrossAxisAlignment.end,
+children: [
+Text(formatTien(item['sellPrice'] ?? 0),
+style: const TextStyle(fontWeight: FontWeight.bold)),
+Text('Lãi: ${formatTien(item['profit'] ?? 0)}',
+style: const TextStyle(color: Colors.green, fontSize: 12)),
+],
+),
+)),
+],
+);
+},
+),
+);
+}
+}
+class _StatCard extends StatelessWidget {
+final String title;
+final String value;
+final Color color;
+const _StatCard({required this.title, required this.value, required this.color});
+@override
+Widget build(BuildContext context) {
+return Card(
+color: color.withValues(alpha: 0.1),
+child: Padding(
+padding: const EdgeInsets.all(16),
+child: Column(
+crossAxisAlignment: CrossAxisAlignment.start,
+children: [
+Text(title, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+const SizedBox(height: 8),
+Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color)),
+],
+),
+),
+);
+}
+}
+class BarcodeScannerScreen extends StatelessWidget {
+const BarcodeScannerScreen({super.key});
+@override
+Widget build(BuildContext context) {
+bool isScanned = false;
+return Scaffold(
+appBar: AppBar(title: const Text('Quét mã vạch / IMEI')),
+body: MobileScanner(
+onDetect: (capture) {
+if (isScanned) return;
+final barcodes = capture.barcodes;
+if (barcodes.isNotEmpty && barcodes.first.rawValue != null) {
+isScanned = true;
+Navigator.pop(context, barcodes.first.rawValue);
+}
+},
+),
+);
+}
+}
