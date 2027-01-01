@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1043044251804",
+    "project_id": "iemi-5b47e",
+    "storage_bucket": "iemi-5b47e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1043044251804:android:ec4f800d395ddef53f1559",
+        "android_client_info": {
+          "package_name": "com.emad.beltaje.getx_skeleton.getx_skeleton"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAIkpWjrT_APE-dxVTyw3RvCmW3_6aFbso"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
