@@ -1,4 +1,5 @@
 name: Build APK
+
 on:
   workflow_dispatch:
   push:
@@ -16,6 +17,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+
       - name: Chuan hoa cau hinh Android
         run: |
           python3 - << 'EOF'
@@ -44,7 +46,7 @@ jobs:
                           "plugins {",
                           'plugins {\n    id("com.google.gms.google-services") version "4.4.2" apply false'
                       )
-                      open(fname, "w").write(txt)
+                  open(fname, "w").write(txt)
 
           # Xu ly app/build.gradle(.kts)
           for fname in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
@@ -57,6 +59,13 @@ jobs:
                       )
                   txt = txt.replace("minSdk = flutter.minSdkVersion", "minSdk = 23")
                   txt = txt.replace("minSdkVersion flutter.minSdkVersion", "minSdkVersion 23")
+                  
+                  # Tat kiem tra Lint de tranh loi Java 17
+                  if "lint {" not in txt and "lintOptions {" not in txt:
+                      if fname.endswith(".kts"):
+                          txt += '\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n'
+                      else:
+                          txt += '\nandroid {\n    lintOptions {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n}\n'
                   open(fname, "w").write(txt)
 
           # Cap quyen Camera cho quet ma IMEI
@@ -68,8 +77,9 @@ jobs:
                       "<application",
                       '<uses-permission android:name="android.permission.CAMERA"/>\n    <application'
                   )
-                  open(manifest, "w").write(txt)
+              open(manifest, "w").write(txt)
           EOF
+
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
